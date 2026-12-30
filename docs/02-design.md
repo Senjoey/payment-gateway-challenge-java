@@ -84,7 +84,7 @@ PaymentGatewayController
 - Card expiry is evaluated in UTC.
 
 ## Out of scope (future work)
-Authentication / merchant id, idempotency key (Checkout.com uses `Cko-Idempotency-Key`), real database, card encryption / tokenisation, 3DS.
+Authentication / merchant id, idempotency key (Checkout.com uses `Cko-Idempotency-Key`), real database, card encryption / tokenisation, 3DS, retries / circuit breaker for the bank call.
 
 ## Test plan (written first, not changed during implementation)
 
