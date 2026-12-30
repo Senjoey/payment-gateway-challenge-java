@@ -1,25 +1,24 @@
-# Instructions for candidates
+# Payment Gateway (Java)
 
-This is the Java version of the Payment Gateway challenge. If you haven't already read this [README.md](https://github.com/cko-recruitment/) on the details of this exercise, please do so now.
+Checkout.com take-home: a payment gateway that validates card payments, forwards them to an acquiring bank (simulator) and lets merchants retrieve them.
 
-## Requirements
-- JDK 17
-- Docker
+| Endpoint | Result |
+|---|---|
+| `POST /payments` | `201` Authorized / Declined, `422` Rejected (invalid data), `400` unparseable body, `502` bank unavailable |
+| `GET /payments/{id}` | `200` payment, `404` not found |
 
-## Template structure
+Quick start:
+```bash
+docker compose up -d      # bank simulator
+./gradlew bootRun         # gateway on :8090
+./gradlew test            # unit tests
+./gradlew integrationTest # against the simulator
+```
 
-src/ - A skeleton SpringBoot Application
+Docs:
+- [Running locally](docs/03-running.md) - Docker, simulator, app, tests, CI
+- [Design & assumptions](docs/02-design.md) - API, validation, components, test plan
+- [Review of the original template](docs/01-existing-code.md)
 
-test/ - Some simple JUnit tests
-
-imposters/ - contains the bank simulator configuration. Don't change this
-
-.editorconfig - don't change this. It ensures a consistent set of rules for submissions when reformatting code
-
-docker-compose.yml - configures the bank simulator
-
-
-## API Documentation
-For documentation openAPI is included, and it can be found under the following url: **http://localhost:8090/swagger-ui/index.html**
-
-**Feel free to change the structure of the solution, use a different library etc.**
+Stack: Java 17, Spring Boot 3.1, Gradle, Actuator, springdoc (Swagger UI at `/swagger-ui/index.html`).
+`imposters/` and `.editorconfig` are unchanged from the template.
