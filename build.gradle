@@ -17,11 +17,35 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
+// Single, predictable artifact name for the Dockerfile.
+bootJar {
+    archiveFileName = 'payment-gateway.jar'
+}
+jar {
+    enabled = false
+}
+
+// Unit + MockMvc tests: no external dependencies.
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'integration'
+    }
+}
+
+// End-to-end tests: need the bank simulator running (docker compose up -d).
+tasks.register('integrationTest', Test) {
+    description = 'Runs tests tagged "integration" against the bank simulator.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'integration'
+    }
+    shouldRunAfter tasks.named('test')
 }

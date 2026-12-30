@@ -71,8 +71,9 @@ PaymentGatewayController
 
 ## Observability / packaging
 - `Request-Id` header (server-generated, never read from the client) + log MDC. Logs: payment id, status. Never PAN / CVV.
-- Actuator `/actuator/health`, `/actuator/metrics`; counter `payments{status=...}`.
-- `Dockerfile`; app service in `docker-compose.yml`.
+- Actuator `/actuator/health`, `/actuator/metrics`; counters `payments{status=...}`, `bank.failures`.
+- Strict JSON types (Jackson coercion disabled): `10.5`, `"100"`, numeric card number are rejected, not silently converted.
+- `Dockerfile` (runtime-only, copies the Gradle-built jar); app service in `docker-compose.yml` under profile `app`.
 - GitHub Actions: unit tests, then integration tests against the simulator.
 
 ## Assumptions
@@ -80,6 +81,7 @@ PaymentGatewayController
 - Expiry in the current month is valid (card valid until end of month).
 - `amount` > 0 (Checkout.com allows `0` for card verification - out of scope).
 - Bank `400` means our request was wrong -> treated as a bank failure (`502`).
+- Card expiry is evaluated in UTC.
 
 ## Out of scope (future work)
 Authentication / merchant id, idempotency key (Checkout.com uses `Cko-Idempotency-Key`), real database, card encryption / tokenisation, 3DS.
